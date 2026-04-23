@@ -1,0 +1,84 @@
+# How It Works
+
+Tungsten uses [Harmony](https://github.com/pardeike/Harmony) to patch vanilla server methods at startup. It doesn't change any game files — patches are applied in memory and disappear when the mod is removed.
+
+## The core idea
+
+The Vintage Story server allocates thousands of temporary lists, hash sets, and arrays every minute during normal operation. Most of these are created, used once, and immediately become garbage for the GC to clean up. Tungsten replaces these allocations with reusable instances stored in `ThreadLocal<T>` fields, so the same list gets cleared and reused instead of creating a new one each time.
+
+This matters because:
+- Every allocation adds pressure to the .NET garbage collector
+- GC pauses cause tick spikes (the "lag" players feel)
+- Reducing allocations means fewer and shorter GC pauses
+
+## What each optimization does
+
+### List reuse optimizations (1-4)
+
+These target methods that allocate `new List<T>()` on every call in hot paths:
+
+- **EntityListReuse** — `ServerSystemEntitySimulation.TickEntities` and `SendEntityDespawns` allocate 4 lists per tick for tracking entity despawns. Tungsten reuses them via ThreadLocal storage.
+- **BlockListReuse** — `ServerSystemBlockSimulation.HandleDirtyAndUpdatedBlocks` allocates 3 `List<BlockPos>` every 100ms for tracking modified blocks. During heavy building this adds up fast.
+- **GetDropsListReuse** — `Block.GetDrops` allocates 2 lists every time a block is broken.
+- **EventManagerListReuse** — `EventManager.TriggerGameTick` copies the delayed-callback key set into a new list every tick.
+
+### Chunk optimizations (5-6)
+
+- **ChunkLoadingOptimization** — `ServerSystemSupplyChunks` allocates lists and hash sets when queuing chunk generation requests and deleting chunks.
+- **ChunkUnloadingOptimization** — `ServerSystemUnloadChunks` allocates 12 collections across 5 methods during chunk save/unload cycles. This is the most allocation-heavy area in the chunk system.
+
+### Gameplay optimizations (7-11)
+
+- **EntitySimulationOptimization** — Fallback for EntityListReuse. If the primary patch fails, this simpler version takes over.
+- **CookingContainerOptimization** — `BlockCookingContainer.GetCookingStacks` allocates a list every time cooking slots are scanned.
+- **ContainerOptimization** — `BlockEntityContainer.GetNonEmptyContentStacks` allocates a list on every inventory scan.
+- **GridRecipeOptimization** — `RecipeBase.MatchesShapeLess` allocates 2 lists per shapeless recipe match attempt. On servers with many recipes, this gets called thousands of times during crafting.
+- **DepositGeneratorOptimization** — `DiscDepositGenerator.oreBearingBlockQuantityRelative` allocates a hash set and recalculates bearing blocks on every call. Tungsten reuses the hash set and caches the bearing block lookup.
+
+### Networking optimizations (12-15)
+
+- **SendPlayerEntityDeathsOptimization** — Replaces a LINQ `.Where().ToList()` chain with a reusable pooled list.
+- **PhysicsManagerListOptimization** — `PhysicsManager.BuildClientList` allocates a new client list every tick.
+- **PhysicsManagerMethodListOptimization** — `PhysicsManager.SendPositionsAndAnimations` and `SendTrackedEntitiesStateChanges` allocate 4 lists per tick for position/animation packets.
+- **ServerMainLinqOptimization** — `ServerMain.AllOnlinePlayers` and `AllPlayers` use LINQ queries that allocate multiple iterator objects on every access. Tungsten replaces them with direct dictionary iteration using compiled expression trees.
+
+### Pattern matching optimizations (16-17)
+
+- **PlaceholderOptimization** — `RegistryObject.FillPlaceHolder` does N regex passes for N placeholders. Tungsten replaces this with a single-pass scanner using `ReadOnlySpan<char>` and a lazy `StringBuilder`. Includes a startup self-check that compares results against vanilla for the first 128 calls.
+- **WildcardFastMatchOptimization** — `WildcardUtil.fastMatch` for `@` (regex) patterns. Vanilla creates a new `Regex` object on every call. Tungsten maintains a compiled regex cache with LRU eviction (max 2048 entries). Vanilla 1.22 already handles `*` wildcard patterns efficiently, so Tungsten only intercepts `@` patterns.
+
+## Safety model
+
+Tungsten is designed to never break your server, even if something goes wrong.
+
+### At startup
+
+Each optimization tries to apply its Harmony patch. If the target method doesn't exist, has a different signature, or the IL structure doesn't match expectations, the patch simply isn't applied. The optimization stays disabled and the vanilla code runs as normal.
+
+### At runtime
+
+Optimizations that use prefix replacements (PlaceholderOptimization, WildcardFastMatch, ServerMainLinq) are wrapped in a circuit breaker. If the optimized code throws an exception, the circuit breaker disables that specific optimization and all future calls go through the vanilla path. No crash, no data loss.
+
+### IL signature validation
+
+Tungsten can optionally validate that the methods it patches haven't changed since the last known-good version. If a game update changes a method's IL bytecode, the affected optimization is auto-disabled before patching. This prevents applying patches to code that might have changed in incompatible ways.
+
+### ThreadLocal lifecycle
+
+All reusable collections are stored in `ThreadLocal<T>` instances tracked by a central registry. When the mod unloads (server shutdown or reload), all ThreadLocal instances are properly disposed to prevent resource leaks.
+
+## Technical details
+
+### Patching technique
+
+Most optimizations use Harmony **IL transpilers** to find `Newobj` instructions (where `new List<T>()` is called) and replace them with `Call` instructions to static methods that return a cleared reusable instance. This is a compile-time transformation — the replacement happens once at mod load, not on every call.
+
+A few optimizations use Harmony **prefixes** to completely replace method bodies (ServerMainLinq, Placeholder, WildcardFastMatch). These check a disabled flag on every call, so the circuit breaker can fall back to vanilla instantly.
+
+### Thread safety
+
+All reusable collections use `ThreadLocal<T>` storage, so each thread gets its own instance. No locking, no contention. The `ReusableCollectionPool` provides a type-erased pooling layer for cases where the generic type isn't known at compile time.
+
+### Memory management
+
+Reused collections can grow over time if a particular call site processes unusually large data sets. Tungsten periodically checks collection capacities and trims them back to the configured target (`TargetCollectionCapacity`, default 200) to prevent unbounded memory growth.
