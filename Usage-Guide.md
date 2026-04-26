@@ -310,4 +310,9 @@ This means the game's internals changed and the optimization can't find its targ
 
 Tungsten works with most mods. The only potential issue is if another mod uses Harmony to patch the exact same vanilla methods. In that case, one of the patches might not apply — Tungsten logs a warning and keeps running with the remaining optimizations.
 
-If you run into a conflict, you can disable the specific Tungsten optimization that overlaps and keep everything else active.
+| Mod | What happens |
+|-----|-------------|
+| **[Synergy](https://mods.vintagestory.at/synergy)** | Fully compatible. Synergy auto-detects Tungsten's patches on `TickEntities` and `SendTrackedEntitiesStateChanges` and skips its own overlapping optimizations. Both mods work correctly together — Tungsten handles allocation reuse, Synergy handles entity activation range, collision fast-path, pathfinding, and network optimizations. |
+| **[OptiTime](https://mods.vintagestory.at/optitime)** | Fully compatible. OptiTime is client-side only, Tungsten is server-side only. No overlap. |
+
+If you run into a conflict with another mod, you can disable the specific Tungsten optimization that overlaps and keep everything else active.
