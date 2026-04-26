@@ -47,6 +47,12 @@ These target methods that allocate `new List<T>()` on every call in hot paths:
 - **PlaceholderOptimization** — `RegistryObject.FillPlaceHolder` does N regex passes for N placeholders. Tungsten replaces this with a single-pass scanner using `ReadOnlySpan<char>` and a lazy `StringBuilder`. Includes a startup self-check that compares results against vanilla for the first 128 calls.
 - **WildcardFastMatchOptimization** — `WildcardUtil.fastMatch` for `@` (regex) patterns. Vanilla creates a new `Regex` object on every call. Tungsten maintains a compiled regex cache with LRU eviction (max 2048 entries). Vanilla 1.22 already handles `*` wildcard patterns efficiently, so Tungsten only intercepts `@` patterns.
 
+### Entity queries and recipe LINQ (18-20)
+
+- **GetEntitiesAroundOptimization** — `GameMain.GetEntitiesAround` allocates a `new List<Entity>()` on every call (~300-450 calls/sec on active servers). Tungsten reuses the intermediate list via ThreadLocal with a recursion guard for safe composition. The `.ToArray()` return remains unchanged — callers always get a fresh array.
+- **EntityDespawnPacketOptimization** — `ServerPackets.GetEntityDespawnPacket` uses 3 separate `.Select().ToArray()` LINQ chains, iterating the despawn list 3 times. Tungsten replaces this with a single-pass loop that fills 3 pre-allocated arrays in one iteration.
+- **RecipeBaseLinqOptimization** — `RecipeBase.MergeStacks` and `RecipeBase.MatchWildcardIngredients` use LINQ iterators (`Select`, `OfType`, `Where`) that allocate 2-3 iterator objects per call. Tungsten replaces both with direct for-loops. Complements GridRecipeOptimization which handles the list allocations in the parent `MatchesShapeLess` method.
+
 ## Safety model
 
 Tungsten is designed to never break your server, even if something goes wrong.
