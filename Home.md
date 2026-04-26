@@ -1,9 +1,27 @@
-# Tungsten Wiki
+# Tungsten
 
-Server-side performance optimization mod for Vintage Story 1.22.0+.
+Server-side allocation reduction and GC optimization mod for Vintage Story. Reuses temporary lists, arrays, and collections in hot paths to reduce garbage collection pauses.
+
+**Current version: v1.3.0** — For Vintage Story 1.22.0+
+
+## What it does
+- Entity, block, event manager, and get-drops list reuse
+- Chunk loading and unloading allocation reduction
+- Cooking container, container, and grid recipe optimization
+- Physics manager list and method list reuse
+- ServerMain LINQ elimination
+- Placeholder single-pass parsing and wildcard regex caching
+- GetEntitiesAround list pooling
+- Entity despawn packet single-pass builder
+- RecipeBase LINQ elimination
+
+20 optimizations, all individually toggleable. Runtime circuit breaker with auto-fallback. Admin command: `/tungsten`
 
 ## Pages
-
 - [Usage Guide](Usage-Guide) — Installation, commands, configuration, testing, and troubleshooting
 - [How It Works](How-It-Works) — What Tungsten actually does under the hood
 - [Mod Compatibility](Mod-Compatibility) — Tested mods, known interactions, detection system
+
+## Related mods
+- [Synergy](https://github.com/Zaldaryon/Synergy) — Server-side performance and fluidity optimizations
+- [OptiTime](https://github.com/Zaldaryon/OptiTime) — Client-side performance optimizations
