@@ -53,6 +53,13 @@ These target methods that allocate `new List<T>()` on every call in hot paths:
 - **EntityDespawnPacketOptimization** — `ServerPackets.GetEntityDespawnPacket` uses 3 separate `.Select().ToArray()` LINQ chains, iterating the despawn list 3 times. Tungsten replaces this with a single-pass loop that fills 3 pre-allocated arrays in one iteration.
 - **RecipeBaseLinqOptimization** — `RecipeBase.MergeStacks` and `RecipeBase.MatchWildcardIngredients` use LINQ iterators (`Select`, `OfType`, `Where`) that allocate 2-3 iterator objects per call. Tungsten replaces both with direct for-loops. Complements GridRecipeOptimization which handles the list allocations in the parent `MatchesShapeLess` method.
 
+### Broadcast, packets, and registry compaction (21-24)
+
+- **BroadcastLinqOptimization** — `ServerMain.BroadcastArbitraryPacket` (byte[] overload) and `BroadcastArbitraryUdpPacket` use `skipPlayers.Any(plr => plr?.ClientId == client.Id)` on every iteration of the client loop, allocating a closure and enumerator each time. Tungsten replaces this with a simple for-loop over the params array. Zero allocations per broadcast call.
+- **BulkEntityAttributesPacketOptimization** — `ServerPackets.GetBulkEntityAttributesPacket` allocates a new `Packet_BulkEntityAttributes` and `Packet_Server` wrapper on every call (~200-400 calls/sec on busy servers). Tungsten reuses these wrapper objects via ThreadStatic fields. The actual data arrays (ToArray) are still allocated since the network serializer consumes them.
+- **ClassRegistryFrozenOptimization** — After all mods finish loading, the game's ClassRegistry contains 19+ dictionaries that were bulk-filled during startup. These dictionaries have excess internal capacity from growth during loading. Tungsten calls `TrimExcess()` on all of them to compact their hash tables, reducing memory waste and improving cache locality for the thousands of registry lookups that happen during gameplay.
+- **GetPlayersAroundOptimization** — `ServerMain.GetPlayersAround` allocates a `new List<IPlayer>()` and calls `.ToArray()` on every invocation. Called by `AiTaskBellAlarm` during temporal storms and potentially by mods. Tungsten reuses the intermediate list via ThreadLocal with a recursion guard (same pattern as GetEntitiesAround).
+
 ## Safety model
 
 Tungsten is designed to never break your server, even if something goes wrong.

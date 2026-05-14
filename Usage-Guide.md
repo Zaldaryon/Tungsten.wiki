@@ -6,7 +6,7 @@
 2. Drop it into your `VintagestoryData/Mods/` folder. Don't unzip it.
 3. Start (or restart) the server.
 
-That's it. All 20 optimizations are enabled by default and there's nothing to configure unless you want to.
+That's it. All 24 optimizations are enabled by default and there's nothing to configure unless you want to.
 
 Tungsten is server-side only. Clients connecting to your server don't need it installed.
 
@@ -15,10 +15,10 @@ Tungsten is server-side only. Clients connecting to your server don't need it in
 After starting the server, check the log for this line:
 
 ```
-[Tungsten] Initialized (20/20 optimizations enabled)
+[Tungsten] Initialized (24/24 optimizations enabled)
 ```
 
-If you see `20/20`, everything is working. If a number is lower, it means some optimizations couldn't be applied — the log will tell you which ones and why. The server runs fine either way.
+If you see `24/24`, everything is working. If a number is lower, it means some optimizations couldn't be applied — the log will tell you which ones and why. The server runs fine either way.
 
 You might also see this warning:
 
@@ -37,7 +37,7 @@ All commands require `controlserver` privilege. You can run them from the server
 Shows the full status dashboard. Example output:
 
 ```
-Tungsten v1.3.0 - Optimizations:
+Tungsten v1.3.1 - Optimizations:
 entitylistreuse: ON | blocklistreuse: ON
 getdropslistreuse: ON
 eventmanagerlistreuse: ON | chunkloadingoptimization: ON
@@ -49,6 +49,8 @@ physicsmanagerlistoptimization: ON | physicsmanagermethodlistoptimization: ON | 
 placeholderoptimization: ON | wildcardfastmatchoptimization: ON
 getentitiesaroundoptimization: ON | entitydespawnpacketoptimization: ON
 recipebaselinqoptimization: ON
+broadcastlinqoptimization: ON | bulkentityattributespacketoptimization: ON
+classregistryfrozenoptimization: ON | getplayersaroundoptimization: ON
 
 Memory: AdvancedMonitoring=OFF, Trimming=ON, LifecycleReset=ON, PoolConcurrent=ON, PoolCtorCache=ON, RuntimeCB=ON, ILManifest=ON, Capacity=200, ThreadLocals=24
 Runtime: All keys healthy
@@ -183,6 +185,10 @@ Created automatically on first startup. Here's what a default config looks like:
   "EnableGetEntitiesAroundOptimization": true,
   "EnableEntityDespawnPacketOptimization": true,
   "EnableRecipeBaseLinqOptimization": true,
+  "EnableBroadcastLinqOptimization": true,
+  "EnableBulkEntityAttributesPacketOptimization": true,
+  "EnableClassRegistryFrozenOptimization": true,
+  "EnableGetPlayersAroundOptimization": true,
   "EnableAdvancedMonitoring": false,
   "EnableCapacityTrimming": true,
   "EnableThreadLocalLifecycleReset": true,
@@ -213,7 +219,7 @@ Created automatically on first startup. Here's what a default config looks like:
 - `EnableFrameProfiler`
 
 **Restart required:**
-- All 20 optimization toggles
+- All 24 optimization toggles
 - Pool/memory tuning settings
 
 ### Tuning knobs
@@ -272,7 +278,7 @@ The harness samples tick duration, GC pressure, and memory usage at regular inte
 
 **Healthy server with Tungsten:**
 ```
-[Tungsten] Initialized (20/20 optimizations enabled)
+[Tungsten] Initialized (24/24 optimizations enabled)
 ```
 No warnings after startup, `Runtime: All keys healthy` in `/tungsten`.
 
