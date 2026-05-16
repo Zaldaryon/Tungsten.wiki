@@ -37,13 +37,13 @@ All commands require `controlserver` privilege. You can run them from the server
 Shows the full status dashboard. Example output:
 
 ```
-Tungsten v1.3.1 - Optimizations:
+Tungsten v1.3.2 - Optimizations:
 entitylistreuse: ON | blocklistreuse: ON
 getdropslistreuse: ON
 eventmanagerlistreuse: ON | chunkloadingoptimization: ON
 chunkunloadingoptimization: ON | entitysimulationoptimization: ON
 cookingcontaineroptimization: ON | containeroptimization: ON
-gridrecipeoptimization: ON | depositgeneratoroptimization: ON
+gridrecipeoptimization: ON | propickreadingoptimization: ON
 sendplayerentitydeathsoptimization: ON
 physicsmanagerlistoptimization: ON | physicsmanagermethodlistoptimization: ON | servermainlinqoptimization: ON
 placeholderoptimization: ON | wildcardfastmatchoptimization: ON
@@ -175,7 +175,7 @@ Created automatically on first startup. Here's what a default config looks like:
   "EnableCookingContainerOptimization": true,
   "EnableContainerOptimization": true,
   "EnableGridRecipeOptimization": true,
-  "EnableDepositGeneratorOptimization": true,
+  "EnablePropickReadingOptimization": true,
   "EnableSendPlayerEntityDeathsOptimization": true,
   "EnablePlaceholderOptimization": true,
   "EnableWildcardFastMatchOptimization": true,
@@ -293,6 +293,59 @@ This means the circuit breaker caught a problem and disabled that one optimizati
 [Tungsten] [GridRecipeOptimizer] Could not find RecipeBase type
 ```
 This means the game's internals changed and the optimization can't find its target. Usually happens after a game update before Tungsten is updated to match.
+
+## Diagnostics (v1.3.2)
+
+Per-optimization measurement system. Proves each optimization is working and quantifies its impact.
+
+### Quick start
+
+```
+/tungsten diag all on
+```
+
+Counters start collecting. Auto-dumps to server log every 5 minutes. To see results immediately:
+
+```
+/tungsten diag all dump
+```
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `/tungsten diag` | List all modules and their state |
+| `/tungsten diag all on` | Enable all counters |
+| `/tungsten diag all off` | Disable all (zero overhead) |
+| `/tungsten diag all dump` | Print all enabled counters |
+| `/tungsten diag all reset` | Zero all counters |
+| `/tungsten diag <opt> dump` | Dump a specific module |
+
+### Reading the output
+
+```
+=== [Tungsten] Diagnostic: getentitiesaround ===
+[Tungsten/diag] total=100828 reused=100828 recursionFallbacks=0 reuseRate=100.0%
+[Tungsten/diag] rate=336.1/s over 300s | GC saved ~2.308 MB
+=== end diag ===
+```
+
+- **total**: how many times the optimization was invoked
+- **reuseRate**: percentage of calls that successfully reused (vs fallback to new alloc)
+- **rate**: calls per second since diagnostics were enabled
+- **GC saved**: estimated bytes not sent to garbage collector
+
+### Expected values (singleplayer, ~20 entities)
+
+| Optimization | Expected rate | Notes |
+|---|---|---|
+| getentitiesaround | 300-600/s | Always active with loaded entities |
+| physicsmanagerlist | 145-150/s | Always active |
+| chunkloading | 100-145/s | Active during exploration |
+| servermainlinq | 60/s | Always active |
+| cookingcontainer | 30-65/s | Requires active firepits |
+| entitylistreuse | 30-33/s | Always active |
+| All others | 0-5/s | Event-driven or multiplayer-only |
 
 ## Troubleshooting
 
