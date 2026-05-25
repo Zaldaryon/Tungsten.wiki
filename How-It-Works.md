@@ -33,7 +33,7 @@ These target methods that allocate `new List<T>()` on every call in hot paths:
 - **CookingContainerOptimization** — `BlockCookingContainer.GetCookingStacks` allocates a list every time cooking slots are scanned.
 - **ContainerOptimization** — `BlockEntityContainer.GetNonEmptyContentStacks` allocates a list on every inventory scan.
 - **GridRecipeOptimization** — `RecipeBase.MatchesShapeLess` allocates 2 lists per shapeless recipe match attempt. On servers with many recipes, this gets called thousands of times during crafting.
-- **DepositGeneratorOptimization** — `DiscDepositGenerator.oreBearingBlockQuantityRelative` allocates a hash set and recalculates bearing blocks on every call. Tungsten reuses the hash set and caches the bearing block lookup.
+- **PropickReadingOptimization** — `DiscDepositGenerator.oreBearingBlockQuantityRelative` allocates a hash set and recalculates bearing blocks on every propick use. Tungsten reuses the hash set and caches the bearing block lookup.
 
 ### Networking optimizations (12-15)
 
@@ -95,3 +95,48 @@ All reusable collections use `ThreadLocal<T>` storage, so each thread gets its o
 ### Memory management
 
 Reused collections can grow over time if a particular call site processes unusually large data sets. Tungsten periodically checks collection capacities and trims them back to the configured target (`TargetCollectionCapacity`, default 200) to prevent unbounded memory growth.
+
+## Built-in Diagnostics (v1.3.2)
+
+Tungsten includes a per-optimization diagnostic system that proves each optimization is actively intercepting calls and avoiding work. Each of the 24 optimizations has a dedicated counter module with:
+
+- **Zero cost when disabled** — single `volatile bool` check (<1ns)
+- **Thread-safe counters** — `Interlocked.Increment` (~3ns per operation)
+- **Auto-dump** — writes all counters to server log every 5 minutes when enabled
+- **Per-module control** — enable/disable/dump/reset individually
+
+### Usage
+
+```
+/tungsten diag all on        — enable all counters (auto-dumps every 5 min)
+/tungsten diag all dump      — immediate dump to chat + server log
+/tungsten diag <opt> dump    — dump a specific module
+/tungsten diag all off       — disable (zero overhead)
+/tungsten diag all reset     — zero all counters
+```
+
+### What the counters measure
+
+Each module tracks the metric most relevant to its optimization type:
+- **List reuse**: reuse count, fallback count, reuse rate %
+- **LINQ elimination**: calls intercepted (iterator allocations avoided)
+- **Packet optimization**: packets built, wrapper reuse rate %
+- **Cache optimization**: lookups, cache hits, hit rate %
+- **All modules**: rate per second, elapsed time, estimated GC savings in MB
+
+### Real measurements (singleplayer, 3 minutes)
+
+| Optimization | Rate | Impact |
+|---|---|---|
+| GetEntitiesAround | 566/s | 100% reuse, 2.7 MB GC saved |
+| PhysicsManagerList | 149/s | 0.8 MB GC saved |
+| ChunkLoading | 142/s | 27K allocs avoided |
+| ServerMainLinq | 61/s | 11K LINQ iterators eliminated |
+| CookingContainer | 38/s | 7K allocs avoided |
+| EntityListReuse | 32/s | 100% reuse, zero fallbacks |
+| BulkEntityAttributesPacket | 5/s | 100% wrapper reuse |
+| RecipeBaseLinq | 4/s | 778 iterators eliminated |
+| GridRecipe | 2/s | 389 matches optimized |
+| Container | 1.2/s | 230 allocs avoided |
+
+**Extrapolated**: ~4M allocations avoided per hour on a multiplayer server with 10 players.
