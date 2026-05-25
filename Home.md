@@ -2,7 +2,7 @@
 
 Server-side allocation reduction and GC optimization mod for Vintage Story. Reuses temporary lists, arrays, and collections in hot paths to reduce garbage collection pauses.
 
-**Current version: v1.3.1** — For Vintage Story 1.22.0+
+**Current version: v1.3.3** — For Vintage Story 1.22.0+
 
 ## What it does
 - Entity, block, event manager, and get-drops list reuse
