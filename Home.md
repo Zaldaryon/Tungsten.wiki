@@ -2,7 +2,7 @@
 
 Server-side allocation reduction and GC optimization mod for Vintage Story. Reuses temporary lists, arrays, and collections in hot paths to reduce garbage collection pauses.
 
-**Current version: v1.3.3** — For Vintage Story 1.22.0+
+**Current version: v1.3.4** — For Vintage Story 1.22.0+
 
 ## What it does
 - Entity, block, event manager, and get-drops list reuse
@@ -17,8 +17,15 @@ Server-side allocation reduction and GC optimization mod for Vintage Story. Reus
 - Broadcast LINQ closure elimination
 - Bulk entity attributes packet wrapper reuse
 - ClassRegistry dictionary compaction after mod loading
+- Propick reading HashSet reuse and bearing block caching
+- GenTerra worldgen: zero-alloc ColumnNoise array reuse
+- GenTerra worldgen: inline bit manipulation replacing BitArray
+- Native noise library for simplex evaluation (when available)
+- Patch Conflict Detector for diagnosing Harmony conflicts
+- Memory Leak Watchdog for runtime monitoring
+- Per-optimization diagnostic system with auto-dump
 
-24 optimizations, all individually toggleable. Runtime circuit breaker with auto-fallback. Admin command: `/tungsten`
+27 optimizations, all individually toggleable. Runtime circuit breaker with auto-fallback. Built-in diagnostics prove each optimization is working. Admin command: `/tungsten`
 
 ## Pages
 - [Usage Guide](Usage-Guide) — Installation, commands, configuration, testing, and troubleshooting
