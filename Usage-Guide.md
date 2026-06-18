@@ -37,7 +37,11 @@ All commands require `controlserver` privilege. You can run them from the server
 Shows the full status dashboard. Example output:
 
 ```
+<<<<<<< HEAD
 Tungsten v1.3.4 - Optimizations:
+=======
+Tungsten v1.3.5 - Optimizations:
+>>>>>>> 27daab0 (Update to v1.3.5, document health and manifest commands)
 entitylistreuse: ON | blocklistreuse: ON
 getdropslistreuse: ON
 eventmanagerlistreuse: ON | chunkloadingoptimization: ON
@@ -128,6 +132,31 @@ Enables detailed allocation tracking. When on, Tungsten logs a statistics report
 ```
 
 Check the server log for the detailed output. Turn off with `/tungsten stats off` when you're done — it adds a small amount of overhead.
+
+### `/tungsten health`
+
+Shows multi-mod patch conflicts and event handler counts per mod. Useful for diagnosing interactions with other Harmony-patching mods.
+
+```
+/tungsten health
+→ === Tungsten Multi-Mod Health ===
+  Patch Conflicts: None detected
+  Event Handlers by Mod (47 total):
+    game: 32
+    tungsten: 12
+    synergy: 3
+```
+
+If conflicts are reported, it means another mod patches the same vanilla method. Both mods still work, but you might want to disable the overlapping Tungsten optimization.
+
+### `/tungsten manifest`
+
+Dumps IL signature hashes for all patched methods to the server log. Useful for debugging after game updates.
+
+```
+/tungsten manifest
+→ IL hashes dumped to server log. Check server-main.txt for output.
+```
 
 ### `/tungsten frameprofiler on|off [threshold]`
 
