@@ -37,11 +37,7 @@ All commands require `controlserver` privilege. You can run them from the server
 Shows the full status dashboard. Example output:
 
 ```
-<<<<<<< HEAD
-Tungsten v1.3.4 - Optimizations:
-=======
-Tungsten v1.3.5 - Optimizations:
->>>>>>> 27daab0 (Update to v1.3.5, document health and manifest commands)
+Tungsten v1.3.6 - Optimizations:
 entitylistreuse: ON | blocklistreuse: ON
 getdropslistreuse: ON
 eventmanagerlistreuse: ON | chunkloadingoptimization: ON
