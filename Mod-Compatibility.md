@@ -1,6 +1,6 @@
 # Mod Compatibility
 
-Tungsten v1.3.0 has been tested against the **200 most popular mods** on the Vintage Story ModDB. All patches include automatic conflict detection via IL signature validation and Harmony patch checks.
+Tungsten v1.3.7 has been tested against the **200 most popular mods** on the Vintage Story ModDB. All patches include automatic conflict detection via IL signature validation and Harmony patch checks.
 
 ## Known Interactions
 
