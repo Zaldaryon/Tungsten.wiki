@@ -1,48 +1,21 @@
 # Mod Compatibility
 
-Tungsten v1.3.7 has been tested against the **200 most popular mods** on the Vintage Story ModDB. All patches include automatic conflict detection via IL signature validation and Harmony patch checks.
+Tungsten is a server-side mod. Clients do not need to install it. Tungsten uses Harmony to patch selected game methods, so another mod that changes the same method can affect compatibility.
 
-## Known Interactions
+There is no complete mod-by-mod compatibility matrix for v1.3.8. A mod that adds blocks or recipes may not overlap with Tungsten, but compatibility depends on the methods it patches.
 
-| Mod | Interaction | Tungsten Action |
-|---|---|---|
-| **[Synergy](https://mods.vintagestory.at/synergy)** | Synergy auto-detects Tungsten's patches on `TickEntities` and `SendTrackedEntitiesStateChanges` and skips its own overlapping optimizations. Both mods work correctly together. | No action needed |
-| **[OptiTime](https://mods.vintagestory.at/optitime)** | Client-side only. Zero overlap with Tungsten. | No action needed |
+## Built-in checks
 
-## Tested Compatible (no conflicts)
+- On Vintage Story 1.22.7, Tungsten validates 46 known method signatures before applying patches.
+- Startup logs report whether each optimization was applied, skipped, or left pending.
+- Some optimizations check for overlapping Harmony patches and use the vanilla path when their safety conditions are not met.
+- The runtime circuit breaker can disable guarded optimizations after an exception.
 
-Tungsten targets **allocation-heavy internal methods** (list creation, LINQ queries, collection management). These are low-level infrastructure methods that gameplay mods don't touch.
+These checks reduce risk, but they do not identify every interaction between mods.
 
-### Top mods verified compatible
+## Troubleshooting a conflict
 
-| Mod | Downloads | Conflict? |
-|---|---|---|
-| Combat Overhaul | 644K | ❌ None |
-| XSkills | 407K | ❌ None |
-| Primitive Survival | 805K | ❌ None |
-| Carry On | 780K | ❌ None |
-| Expanded Foods | 584K | ❌ None |
-| A Culinary Artillery | 572K | ❌ None |
-| Firearms | 509K | ❌ None |
-| Pet AI | 408K | ❌ None |
-| Rivers | 299K | ❌ None |
-| Hydrate or Diedrate | 171K | ❌ None |
-| Toolsmith | 135K | ❌ None |
-| All content mods | — | ❌ None (no Harmony) |
-| All client-side mods | — | ❌ None (different side) |
-
-## How Conflict Detection Works
-
-Tungsten uses two layers of protection:
-
-1. **IL Signature Validation** — Before patching, Tungsten can validate that the target method's IL bytecode matches the expected hash. If the game updated and changed the method, the optimization is auto-disabled.
-2. **Runtime Circuit Breaker** — If an optimization throws an exception at runtime, the circuit breaker disables it and falls back to vanilla. Check status with `/tungsten`.
-
-This means Tungsten is compatible with **any mod**. If a conflict occurs, the affected optimization auto-disables while all others continue working.
-
-## Reporting Compatibility Issues
-
-If you encounter a crash or conflict, please report it with:
-- The mod name and version
-- Your `server-main.log` (look for `[Tungsten]` entries)
-- Output of `/tungsten` command
+1. Check the server log for `[Tungsten]` warnings and patch status.
+2. Run `/tungsten health` to see detected Harmony conflicts and event handler counts.
+3. If one optimization overlaps with another mod, run `/tungsten <optimization> off` and restart the server.
+4. If the issue remains, report the Vintage Story version, mod list, relevant server log lines, and `/tungsten` status.
