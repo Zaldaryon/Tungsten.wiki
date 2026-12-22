@@ -4,7 +4,7 @@ Tungsten is a server-side performance mod for Vintage Story. It targets repeated
 
 **Current version: [v1.3.9](https://github.com/Zaldaryon/Tungsten/releases/tag/v1.3.9)**
 
-The minimum game dependency is Vintage Story 1.22.0. This release was verified on every Vintage Story 1.22 release from 1.22.0 to 1.22.8.
+The minimum game dependency is Vintage Story 1.22.0. This release was checked on every Vintage Story 1.22 release from 1.22.0 to 1.22.8: all 46 patch-target checks pass and the server starts and stops cleanly with Tungsten loaded. The full automated test suite passed on 1.22.7 and 1.22.8.
 
 ## What it does
 

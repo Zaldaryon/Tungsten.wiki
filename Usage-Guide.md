@@ -43,4 +43,4 @@ The configuration file is `VintagestoryData/ModConfig/tungsten.json`. Most optim
 
 ## Compatibility
 
-Tungsten is server-side and targets Vintage Story 1.22.0 or later. Version 1.3.9 was verified on every release from 1.22.0 to 1.22.8. Compatibility can be affected when another mod patches the same game methods.
+Tungsten is server-side and targets Vintage Story 1.22.0 or later. Version 1.3.9 was checked on every release from 1.22.0 to 1.22.8, and its full automated test suite passed on 1.22.7 and 1.22.8. Compatibility can be affected when another mod patches the same game methods.
