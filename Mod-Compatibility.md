@@ -2,11 +2,11 @@
 
 Tungsten is a server-side mod. Clients do not need to install it. Tungsten uses Harmony to patch selected game methods, so another mod that changes the same method can affect compatibility.
 
-There is no complete mod-by-mod compatibility matrix for v1.3.8. A mod that adds blocks or recipes may not overlap with Tungsten, but compatibility depends on the methods it patches.
+There is no complete mod-by-mod compatibility matrix for v1.3.9. A mod that adds blocks or recipes may not overlap with Tungsten, but compatibility depends on the methods it patches.
 
 ## Built-in checks
 
-- On Vintage Story 1.22.7, Tungsten validates 46 known method signatures before applying patches.
+- On Vintage Story 1.22.0 through 1.22.8, Tungsten validates 46 known method signatures before applying patches.
 - Startup logs report whether each optimization was applied, skipped, or left pending.
 - Some optimizations check for overlapping Harmony patches and use the vanilla path when their safety conditions are not met.
 - The runtime circuit breaker can disable guarded optimizations after an exception.

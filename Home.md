@@ -2,9 +2,9 @@
 
 Tungsten is a server-side performance mod for Vintage Story. It targets repeated work and temporary allocations in selected server code paths. Players do not need to install it.
 
-**Current version: [v1.3.8](https://github.com/Zaldaryon/Tungsten/releases/tag/v1.3.8)**
+**Current version: [v1.3.9](https://github.com/Zaldaryon/Tungsten/releases/tag/v1.3.9)**
 
-The minimum game dependency is Vintage Story 1.22.0. This release was tested on 1.22.7.
+The minimum game dependency is Vintage Story 1.22.0. This release was verified on every Vintage Story 1.22 release from 1.22.0 to 1.22.8.
 
 ## What it does
 
@@ -18,7 +18,7 @@ The minimum game dependency is Vintage Story 1.22.0. This release was tested on 
 
 Tungsten has 19 optimization settings. Startup checks can leave a setting pending, skipped, or disabled when its target method or runtime conditions do not match. Check `/tungsten` and the server log for the current status.
 
-Performance depends on server activity and installed mods. The release benchmarks cover specific Vintage Story 1.22.7 test scenarios and do not predict overall tick time for every server.
+Performance depends on server activity and installed mods. The v1.3.8 release benchmarks cover specific Vintage Story 1.22.7 test scenarios and do not predict overall tick time for every server.
 
 ## Pages
 

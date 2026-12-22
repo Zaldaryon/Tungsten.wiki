@@ -10,7 +10,7 @@ Tungsten runs on the server. Players can connect with vanilla clients and do not
 
 ## Check startup status
 
-Look for Tungsten messages in the server log. The log reports the IL signature checks and whether each patch was applied, skipped, or left pending. On Vintage Story 1.22.7, the release build validates 46 signature rules.
+Look for Tungsten messages in the server log. The log reports the IL signature checks and whether each patch was applied, skipped, or left pending. On Vintage Story 1.22.0 through 1.22.8, the release build validates 46 signature rules.
 
 Use `/tungsten` to see configured settings, patch status, and runtime health. A setting that is on in the configuration may still be skipped if a startup safety check does not match the game method.
 
@@ -43,4 +43,4 @@ The configuration file is `VintagestoryData/ModConfig/tungsten.json`. Most optim
 
 ## Compatibility
 
-Tungsten is server-side and targets Vintage Story 1.22.0 or later. Version 1.3.8 was tested on 1.22.7. Compatibility can be affected when another mod patches the same game methods.
+Tungsten is server-side and targets Vintage Story 1.22.0 or later. Version 1.3.9 was verified on every release from 1.22.0 to 1.22.8. Compatibility can be affected when another mod patches the same game methods.

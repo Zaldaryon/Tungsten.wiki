@@ -17,7 +17,7 @@ The exact settings and their current configuration keys are listed in the [READM
 
 ## Startup checks
 
-Tungsten checks patched methods against known signatures before enabling the related paths. On Vintage Story 1.22.7, the release build validates 46 rules. If a target method does not match, Tungsten can leave that optimization disabled and report why in the server log.
+Tungsten checks patched methods against known signatures before enabling the related paths. On Vintage Story 1.22.0 through 1.22.8, the release build validates 46 rules. If a target method does not match, Tungsten can leave that optimization disabled and report why in the server log.
 
 The `/tungsten` status command shows configured settings, patch status, and runtime circuit-breaker health. A setting can be configured on but skipped or pending at startup, so check its patch status as well as its configuration value.
 
